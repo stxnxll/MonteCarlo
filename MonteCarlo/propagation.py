@@ -27,7 +27,7 @@ def propagation(rng:np.random.generator,input: list[tuple[str,...]], func: Calla
         elif kind == "empirical": # for empircal spec[1] an array of all the measured data points
             values = rng.choice(spec[1], size= np_samples, replace= True)
         else:
-            raise "ValueError(f"Unknown input type: {kind}")
+            raise ValueError(f"Unknown input type: {kind}")
 
         samples.append(values)
 
