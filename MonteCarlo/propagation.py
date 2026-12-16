@@ -1,23 +1,31 @@
-#FUNCTION propgate(rng, input(kind, value), func, n_samples ):
-#samples= empty list
-#for each specification in inputs
-#kind= first element of the specification, for example normal, poisson, etc
-#if kind is "constant": draw n_samples copies of the value
-#if kins is "normal". drav n_samples of normal values
-#if kind is "poisson": draw n_samples of poisson values
-#if kind is "empirical": draw n_samples from observations
-#else 
-#raise error "unknowm input type"
-#add the drawn array to samples 
-#return funktion applied to the whole samples array
 
 from collections.abc import Callable
 import numpy as np
 
-def propagation(rng:np.random.generator,input: list[tuple[str,...]], func: Callable[..., np.ndarray], n_samples: int) -> np.ndarray:
+def propagate(rng:np.random.Generator,inputs: list[tuple[str,...]], func: Callable[..., np.ndarray], n_samples: int= 100000) -> np.ndarray:
+    """Propagate uncertain inputs through a function by Monte Carlo sampling
+
+    Args:
+        rng (np.random.Generator): a random number generator np.random.Generator
+        inputs (list[tuple[str,...]]): a list of tuples: first specification is the kind of data in quotes, the data type must be one of these four kinds
+            ("constant", the constant value) , ("normal", mean, std) , ("poisson", mean ) , ("empirical", an array of the data points) empirical observations are sampled with replacement
+        func (Callable[..., np.ndarray]): a function to propagate the inputs through, it takes one argument per input, in the same order as inputs. Must work on full numpy arrays
+        n_samples (int): number of random values drawn per input, also the length of the resulting array. Defaults to 100000
+
+    Raises:
+        ValueError: If kind is not recognized
+
+    Returns:
+        np.ndarray: an array of n_samples numbers, the value of func for each sample
+
+    Example:
+        >>> rng=np.random.default_rng(42)
+        >>> propagate(rng, [("constant", 2.0), ("constant", 3.0)], lambda x, y: x * y, 4)
+        array([6., 6., 6., 6.])
+    """    
     samples= []
-    for spec in input:
-        kind = spec[0] #reads the first column in the input list, which is a string that specifies the kind
+    for spec in inputs:
+        kind = spec[0] #reads the first element in the input list, which is a string that specifies the kind
         if kind == "constant":
             values = np.full(n_samples, spec[1]) # an array of the constant value n times
         elif kind == "normal":
@@ -25,12 +33,10 @@ def propagation(rng:np.random.generator,input: list[tuple[str,...]], func: Calla
         elif kind == "poisson":
             values = rng.poisson(lam = spec[1], size = n_samples)
         elif kind == "empirical": # for empircal spec[1] an array of all the measured data points
-            values = rng.choice(spec[1], size= np_samples, replace= True)
+            values = rng.choice(spec[1], size= n_samples, replace= True)
         else:
             raise ValueError(f"Unknown input type: {kind}")
 
         samples.append(values)
 
-        return np.asarray(func*(samples))
-
-        
+    return np.asarray(func(*samples))
