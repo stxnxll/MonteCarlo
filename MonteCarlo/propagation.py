@@ -7,8 +7,8 @@ def propagate(rng:np.random.Generator,inputs: list[tuple[str,...]], func: Callab
 
     Args:
         rng (np.random.Generator): a random number generator np.random.Generator
-        inputs (list[tuple[str,...]]): a list of tuples: first specification is the kind of data in quotes, the data type must be one of these four kinds
-            ("constant", the constant value) , ("normal", mean, std) , ("poisson", mean ) , ("empirical", an array of the data points) empirical observations are sampled with replacement
+        inputs (list[tuple[str,...]]): a list of tuples: first specification is the kind of data in quotes, the data type must be one of these five kinds:
+            ("constant", the constant value) , ("normal", mean, std) , ("poisson", mean ) , ("empirical", an array of the data points) empirical observations are sampled with replacement, ("uniform" , lower bound , upper bound)
         func (Callable[..., np.ndarray]): a function to propagate the inputs through, it takes one argument per input, in the same order as inputs. Must work on full numpy arrays
         n_samples (int): number of random values drawn per input, also the length of the resulting array. Defaults to 100000
 
@@ -34,6 +34,8 @@ def propagate(rng:np.random.Generator,inputs: list[tuple[str,...]], func: Callab
             values = rng.poisson(lam = spec[1], size = n_samples)
         elif kind == "empirical": # for empircal spec[1] an array of all the measured data points
             values = rng.choice(spec[1], size= n_samples, replace= True)
+        elif kind == "uniform":
+            values = rng.uniform(spec[1] , spec[2] , size= n_samples)  #spec[1] and spec[2] are the lower and upper bounds ex. -1 , 1
         else:
             raise ValueError(f"Unknown input type: {kind}")
 
