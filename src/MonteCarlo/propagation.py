@@ -42,3 +42,11 @@ def propagate(rng:np.random.Generator,inputs: list[tuple[str,...]], func: Callab
         samples.append(values)
 
     return np.asarray(func(*samples))
+
+
+def propagate(rng, class, nsamples):
+samples =[]
+for .sample in class:
+values= run nsamples times
+samples.append(values)
+return np.asarray(samples)
