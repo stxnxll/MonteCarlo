@@ -20,10 +20,10 @@ def propagate(rng:np.random.Generator,inputs: list[RandomInput], func: Callable[
         >>> propagate(rng,[Constant(3.0)], lambda x: 2*x, 5)
         array([6., 6., 6., 6., 6.])
     """    
-    result = []
-    for i in range(n_samples):
-        values = []
-        for x in inputs:
-            values.append(x.sample(rng))
-        result.append(func(*values))
-    return np.asarray(result)
+    result = [] 
+    for i in range(n_samples): # runs the sample function n_samples times
+        values = [] 
+        for x in inputs: 
+            values.append(x.sample(rng)) # saves the sampled random number generated through the model
+        result.append(func(*values)) # runs the values through the chosen function
+    return np.asarray(result) 
